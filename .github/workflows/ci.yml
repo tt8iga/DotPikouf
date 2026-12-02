@@ -20,3 +20,16 @@ jobs:
           PYTHONUTF8: "1"
       - run: .\build.ps1
         shell: pwsh
+      - name: Launch the packaged Windows executable
+        run: python scripts/smoke_windows_exe.py dist/DotPikouf.exe
+        timeout-minutes: 3
+      - name: Install a separate FFmpeg for video tests
+        shell: pwsh
+        run: |
+          choco install ffmpeg --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tool = Get-ChildItem "$env:ChocolateyInstall/lib/ffmpeg/tools" -Recurse -Filter ffmpeg.exe -File | Select-Object -First 1
+          if (-not $tool) { throw "FFmpeg package did not provide ffmpeg.exe" }
+          "DOTPIKOUF_FFMPEG=$($tool.FullName)" >> $env:GITHUB_ENV
+      - name: Verify external WebM and MP4 export
+        run: python -m unittest discover -s tests -p test_core.py -v

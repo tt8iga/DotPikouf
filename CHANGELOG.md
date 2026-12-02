@@ -1,5 +1,10 @@
 # Change Log
 
+## Distribution update
+
+- Use a separately installed FFmpeg for WebM and MP4. The Windows executable no longer bundles FFmpeg, PyAV or their codecs.
+- Add English and Japanese MCP quick-start steps and launch the packaged Windows app in CI.
+
 ## 1.0
 
 - Fixed Space playback when a button has keyboard focus.

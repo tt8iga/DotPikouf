@@ -27,15 +27,21 @@ Preferences are stored as UTF-8 JSON in `%LOCALAPPDATA%\DotPikouf\settings.json`
 
 ## Export
 
-Export the current frame as PNG or export a loop as GIF, APNG, WebM or MP4. GIF and APNG store an infinite-loop flag. WebM and MP4 store one cycle, which can repeat in the player. Export scale is an integer from 1 to 8. Video transparency is filled with the first palette color. H.264 output pads odd video dimensions on the right or bottom.
+Export the current frame as PNG or export a loop as GIF or APNG directly. GIF and APNG store an infinite-loop flag. WebM and MP4 store one cycle, which can repeat in the player. Export scale is an integer from 1 to 8. Video transparency is filled with the first palette color. H.264 output pads odd video dimensions on the right or bottom.
+
+**WebM / MP4 setup.** Obtain FFmpeg separately from a trusted provider. Use a build with `libvpx-vp9` for WebM or `libx264` for MP4. Set `DOTPIKOUF_FFMPEG` to the absolute path of `ffmpeg.exe`, or add its directory to `PATH`. Restart DotPikouf after changing either setting. [FFmpeg download options](https://ffmpeg.org/download.html)
 
 ## MCP clients and plug-in developers
+
+1. Open DotPikouf on the Windows PC that will run your STDIO-capable MCP client. Keep the editor open under the same Windows user and session.
+2. In the editor, choose **MCP** and copy **JSON** or **Codex TOML**, depending on your client. The generated configuration includes your actual EXE path and the `--mcp` argument. Add the `dotpikouf` server entry to your client's MCP settings and reload the client.
+3. Ask the client to call `scene_context`. A successful response includes the project name, canvas dimensions, and revision. Call `image_view` to preview the canvas. If you set `DOTPIKOUF_DATA_DIR`, give the editor and client-launched server the same value.
 
 - [Public MCP operation guide](docs/MCP.md) and [machine-readable MCP tool contract 1.0](docs/schemas/mcp-tools-1.0.json) for any compatible STDIO client. `image_view` returns PNG image blocks. A successful `scene_apply` batch produces one shared Undo entry.
 - [Plug-in API 1.0](docs/PLUGINS.md), [manifest JSON Schema](docs/schemas/plugin-manifest-1.0.schema.json) and [example packages](examples/plugins).
 - [Development and compatibility](docs/DEVELOPMENT.md), [AGENTS.md](AGENTS.md), [change log](CHANGELOG.md) and [third-party notices](docs/THIRD-PARTY.md).
 
-Native plug-ins are opt-in. The trust dialog identifies the exact package fingerprint and explains that the worker retains Windows user permissions. Native worker failures and timeouts are contained by a separate Windows job. Declarative packages contain data only.
+Install native plug-ins only from publishers and builds you trust. The trust dialog shows the package fingerprint and approval is separate from enabling it. Native workers retain the Windows user's file and network permissions. The separate Windows job contains failures and limits execution time and memory. Declarative packages contain data only.
 
 ## Run from source
 

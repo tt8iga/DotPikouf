@@ -1,4 +1,4 @@
-"""PNG, looping GIF/APNG, and video export without external command-line programs."""
+"""PNG, looping GIF/APNG, and optional external video export."""
 
 from .i18n import tr
 
@@ -12,8 +12,9 @@ from PIL import GifImagePlugin, Image
 
 from .model import number, rgb
 from .render import render
+from .video import VIDEO_FORMATS, encode_video
 
-FORMATS = ("png", "gif", "apng", "webm", "mp4")
+FORMATS = ("png", "gif", "apng", *VIDEO_FORMATS)
 
 def chunk(stream, kind, payload):
     stream.write(struct.pack(">I", len(payload)))
@@ -56,28 +57,6 @@ def gif(path, frames, fps):
             stream.writelines(GifImagePlugin.getdata(image, duration=duration, disposal=2, transparency=0))
         stream.write(b";")
 
-def video(path, frames, width, height, fps, kind, matte):
-    import av
-
-    mp4 = kind == "mp4"
-    out_w = width + width % 2 if mp4 else width
-    out_h = height + height % 2 if mp4 else height
-    kwargs = {"options": {"movflags": "+faststart"}} if mp4 else {}
-    with av.open(str(path), mode="w", format=kind, **kwargs) as container:
-        track = container.add_stream("libx264" if mp4 else "libvpx-vp9", rate=fps)
-        track.width, track.height = out_w, out_h
-        track.pix_fmt = "yuv420p" if mp4 else "yuv444p"
-        track.options = {"crf": "12", "preset": "fast"} if mp4 else {"lossless": "1", "deadline": "good", "cpu-used": "4"}
-        for image in frames:
-            rgba = image.convert("RGBA")
-            canvas = Image.new("RGB", (out_w, out_h), matte)
-            canvas.paste(rgba.convert("RGB"), (0, 0), rgba.getchannel("A"))
-            frame = av.VideoFrame.from_image(canvas)
-            for packet in track.encode(frame):
-                container.mux(packet)
-        for packet in track.encode():
-            container.mux(packet)
-
 def export(scene, target, kind, scale=1, frame=0, progress=lambda done, total: None):
     if kind not in FORMATS:
         raise ValueError(tr('書き出し形式が無効です'))
@@ -103,7 +82,7 @@ def export(scene, target, kind, scale=1, frame=0, progress=lambda done, total: N
         elif kind == "apng":
             apng(scratch, images(), width, height, scene.fps, scene.frames, scene.palette)
         else:
-            video(scratch, images(), width, height, scene.fps, kind, rgb(scene.palette[0]))
+            encode_video(scratch, images(), width, height, scene.fps, kind, rgb(scene.palette[0]))
         os.replace(scratch, target)
     finally:
         scratch.unlink(missing_ok=True)

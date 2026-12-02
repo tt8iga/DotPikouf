@@ -13,6 +13,12 @@ OpenAI GPT-6.2 Sol を使って開発しました。[設計思想（英語）](d
 
 新規作品は一辺16〜512px、1〜20 FPS、1〜240コマを選べます。旧版の `.totomori` を開き、新しい `.dotpikouf` に保存できます。アプリ設定は `%LOCALAPPDATA%\DotPikouf\settings.json`、プラグイン管理は同じ場所の `plugins.json` に保存します。
 
-[公開MCP操作仕様](docs/MCP.md)からSTDIOクライアントを構成できます。画像の閲覧は `image_view`、編集は `scene_apply` を使用します。MCP編集は画面のUndoで取り消せます。
+### MCP接続
+
+1. DotPikoufを開いたままにします。STDIO対応のMCPクライアントは、同じWindowsユーザー・セッションで起動してください。
+2. DotPikoufの **MCP** を開き、利用するクライアントに合わせて **JSON** または **Codex TOML** をコピーします。クライアントのMCP設定に `dotpikouf` サーバーを追加して再読み込みしてください。
+3. `scene_context` で現在の作品名や解像度を確認し、`image_view` で画像を取得できます。編集は `scene_apply` を使用します。MCP編集は画面のUndoで取り消せます。 [公開MCP操作仕様](docs/MCP.md)
+
+PNG・GIF・APNGはそのまま書き出せます。WebM・MP4には別途FFmpegが必要です。`DOTPIKOUF_FFMPEG` に `ffmpeg.exe` の絶対パスを設定するか、FFmpegのフォルダーを `PATH` に追加してアプリを再起動します。 [FFmpegの入手先](https://ffmpeg.org/download.html)
 
 [プラグイン仕様（英語）](docs/PLUGINS.md) · [開発ガイド（英語）](docs/DEVELOPMENT.md)

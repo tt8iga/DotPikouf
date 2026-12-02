@@ -8,6 +8,16 @@ Built with OpenAI GPT-6.2 Sol. See the [design philosophy](docs/DESIGN.md) and [
 
 ## Start here
 
+### Windows source ZIP
+
+This ZIP contains the editor source and assets. Python, native dependency binaries and FFmpeg are installed separately.
+
+1. Install 64-bit [Python 3.14 for Windows](https://www.python.org/downloads/windows/) with Tcl/Tk and pip. Keep the Python launcher enabled, or add Python to PATH.
+2. Extract the ZIP to a writable folder and run `Setup.bat`. It creates a local `.venv` and downloads the pinned Pillow dependency from PyPI using pip. Setup needs internet access.
+3. Run `Start-DotPikouf.bat`. After updating the source, run `Setup.bat` again to apply dependency changes.
+
+### Windows EXE ZIP
+
 Extract the Windows x64 ZIP before starting the editor. Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft if it is missing. Keep the license notices from the ZIP with the executable.
 
 On first launch, review and accept the terms for Microsoft code linked into the bundled Windows CPython binaries. Open the GUI once from the same Windows account and profile before starting MCP or using the export CLI. [Binary redistribution instructions](docs/THIRD-PARTY.md#microsoft-code-in-the-windows-binaries)
@@ -38,7 +48,7 @@ Export the current frame as PNG or export a loop as GIF or APNG directly. GIF an
 ## MCP clients and plug-in developers
 
 1. Open DotPikouf on the Windows PC that will run your STDIO-capable MCP client. Keep the editor open under the same Windows user and session.
-2. In the editor, choose **MCP** and copy **JSON** or **Codex TOML**, depending on your client. The generated configuration includes your actual EXE path and the `--mcp` argument. Add the `dotpikouf` server entry to your client's MCP settings and reload the client.
+2. In the editor, choose **MCP** and copy **JSON** or **Codex TOML**, depending on your client. The source ZIP generates a command for the local `.venv` interpreter with `main.py --mcp`. The EXE ZIP generates a command for the application executable with `--mcp`. Add the `dotpikouf` server entry to your client's MCP settings and reload the client.
 3. Ask the client to call `scene_context`. A successful response includes the project name, canvas dimensions, and revision. Call `image_view` to preview the canvas. If you set `DOTPIKOUF_DATA_DIR`, give the editor and client-launched server the same value.
 
 - [Public MCP operation guide](docs/MCP.md) and [machine-readable MCP tool contract 1.0](docs/schemas/mcp-tools-1.0.json) for any compatible STDIO client. `image_view` returns PNG image blocks. A successful `scene_apply` batch produces one shared Undo entry.
@@ -48,6 +58,8 @@ Export the current frame as PNG or export a loop as GIF or APNG directly. GIF an
 Install native plug-ins only from publishers and builds you trust. The trust dialog shows the package fingerprint and approval is separate from enabling it. Native workers retain the Windows user's file and network permissions. The separate Windows job contains failures and limits execution time and memory. Declarative packages contain data only.
 
 ## Run from source
+
+To make the source-only Windows archive from a committed revision, run `git archive --format=zip --prefix=DotPikouf/ --output=DotPikouf-1.0-windows-source.zip HEAD` in the repository. Git archives only committed files, so the local `.venv` and build products stay out of the ZIP.
 
 Use the official 64-bit Python 3.14.10 Windows build. From PowerShell in the repository root:
 

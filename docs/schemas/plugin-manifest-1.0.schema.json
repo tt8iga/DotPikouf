@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DotPikouf Plug-in Manifest 1.0",
+  "type": "object",
+  "properties": {
+    "api_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,5}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 480
+    },
+    "settings": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "type": {
+                "const": "boolean"
+              },
+              "default": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "type",
+              "default"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "type": {
+                "const": "integer"
+              },
+              "min": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "max": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "default": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "type",
+              "min",
+              "max",
+              "default"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "type": {
+                "const": "choice"
+              },
+              "default": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36
+              },
+              "choices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 36
+                }
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "type",
+              "default",
+              "choices"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "api_version",
+    "id",
+    "name",
+    "version",
+    "publisher",
+    "kind",
+    "runtime"
+  ],
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "effect"
+        },
+        "runtime": {
+          "const": "recipe"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "flip_x"
+                  }
+                },
+                "required": [
+                  "op"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "flip_y"
+                  }
+                },
+                "required": [
+                  "op"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "grayscale"
+                  }
+                },
+                "required": [
+                  "op"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "tint"
+                  },
+                  "rgb": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\$[a-z][a-z0-9_]{0,31}$"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "rgb",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "offset"
+                  },
+                  "x": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -512,
+                        "maximum": 512
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\$[a-z][a-z0-9_]{0,31}$"
+                      }
+                    ]
+                  },
+                  "y": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -512,
+                        "maximum": 512
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\$[a-z][a-z0-9_]{0,31}$"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "runtime",
+        "steps"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "effect"
+        },
+        "runtime": {
+          "const": "native"
+        }
+      },
+      "required": [
+        "kind",
+        "runtime"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "codec"
+        },
+        "runtime": {
+          "const": "native"
+        },
+        "extension": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{0,9}$"
+        }
+      },
+      "required": [
+        "kind",
+        "runtime",
+        "extension"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "codec"
+        },
+        "runtime": {
+          "const": "builtin"
+        },
+        "extension": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{0,9}$"
+        },
+        "format": {
+          "enum": [
+            "png",
+            "gif",
+            "apng",
+            "webm",
+            "mp4"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "runtime",
+        "extension",
+        "format"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "layout"
+        },
+        "runtime": {
+          "const": "layout"
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "tools": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "inspector": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "timeline": {
+              "enum": [
+                "top",
+                "bottom"
+              ]
+            }
+          },
+          "required": [
+            "tools",
+            "inspector",
+            "timeline"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "runtime",
+        "layout"
+      ]
+    }
+  ]
+}

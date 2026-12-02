@@ -1,0 +1,30 @@
+{
+  "api_version": "1.0",
+  "id": "org.dotpikouf.warm-mirror",
+  "name": "Warm Mirror",
+  "version": "1.0.0",
+  "publisher": "DotPikouf examples",
+  "kind": "effect",
+  "runtime": "recipe",
+  "steps": [
+    {
+      "op": "flip_x"
+    },
+    {
+      "op": "tint",
+      "rgb": "#e89b6c",
+      "amount": "$strength"
+    }
+  ],
+  "settings": [
+    {
+      "id": "strength",
+      "label": "Warmth",
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 25
+    }
+  ],
+  "description": "Flip the cel horizontally and add a warm tint."
+}

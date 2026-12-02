@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+build/
+dist/
+*.spec
+*.exe
+*.egg-info/
+settings.json
+mcp.key
+plugins.json
+.local-profile/
+Thumbs.db
+.DS_Store

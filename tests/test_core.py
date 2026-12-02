@@ -1,11 +1,13 @@
 """Regression tests for the shared history, scene compatibility and exporters."""
 
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-import av
 from PIL import Image
 
 from dotpikouf.commands import History
@@ -14,6 +16,7 @@ from dotpikouf.mcp import META_CLIENT_CAPS, META_VERSION, dispatch, execute
 from dotpikouf.model import LEGACY_FORMAT, VERSION, blank, from_doc, read_scene, save_scene, to_doc
 from dotpikouf.render import render, transform
 from dotpikouf.sample import sample_scene
+from dotpikouf.video import VIDEO_FORMATS, find_ffmpeg
 
 
 class HistoryTests(unittest.TestCase):
@@ -91,7 +94,7 @@ class FormatTests(unittest.TestCase):
         smoke = scene.layer("smoke")
         self.assertEqual(transform(scene, smoke, 42)["x"], 1)
 
-    def test_all_formats_decode_with_expected_frame_count_dimensions_and_alpha(self):
+    def test_image_formats_decode_with_expected_frame_count_and_alpha(self):
         scene = blank(width=17, height=19)
         scene.frames, scene.fps = 5, 19
         history = History(scene)
@@ -100,26 +103,52 @@ class FormatTests(unittest.TestCase):
                            {"op":"pixel.paint","layer":scene.layers[0].id,"frame":i,"points":[[i,3]],"color":5}])
         scene = history.scene
         with tempfile.TemporaryDirectory() as directory:
-            for kind in FORMATS:
+            for kind in (kind for kind in FORMATS if kind not in VIDEO_FORMATS):
                 with self.subTest(kind=kind):
                     path = Path(directory) / ("loop." + kind)
                     export(scene, path, kind, frame=2)
-                    if kind in ("mp4", "webm"):
-                        with av.open(str(path)) as video:
-                            frames = list(video.decode(video=0))
-                            self.assertEqual(len(frames), 5)
-                            self.assertEqual(video.streams.video[0].average_rate, 19)
-                            self.assertEqual((frames[0].width, frames[0].height), (18,20) if kind == "mp4" else (17,19))
-                    else:
-                        with Image.open(path) as still:
-                            animated = kind != "png"
-                            self.assertEqual(getattr(still,"n_frames",1), 5 if animated else 1)
-                            if animated:
-                                self.assertEqual(still.info["loop"], 0)
-                                still.seek(2)
-                            rgba = still.convert("RGBA")
-                            self.assertEqual(rgba.getpixel((1,3))[3], 0)
-                            self.assertEqual(rgba.getpixel((2,3))[3], 255)
+                    with Image.open(path) as still:
+                        animated = kind != "png"
+                        self.assertEqual(getattr(still,"n_frames",1), 5 if animated else 1)
+                        if animated:
+                            self.assertEqual(still.info["loop"], 0)
+                            still.seek(2)
+                        rgba = still.convert("RGBA")
+                        self.assertEqual(rgba.getpixel((1,3))[3], 0)
+                        self.assertEqual(rgba.getpixel((2,3))[3], 255)
+
+    def test_missing_ffmpeg_preserves_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "loop.mp4"
+            target.write_bytes(b"original")
+            with patch.dict(os.environ, {"DOTPIKOUF_FFMPEG":str(target.parent/"missing.exe")}):
+                with self.assertRaisesRegex(ValueError, "DOTPIKOUF_FFMPEG"):
+                    export(blank(),target,"mp4")
+            self.assertEqual(target.read_bytes(), b"original")
+            self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_external_video_formats(self):
+        try:
+            ffmpeg = find_ffmpeg()
+        except ValueError:
+            if os.environ.get("DOTPIKOUF_FFMPEG"):
+                raise
+            self.skipTest("An external FFmpeg installation is needed for this check")
+        scene = blank(width=17,height=19)
+        scene.frames,scene.fps = 5,19
+        with tempfile.TemporaryDirectory() as directory:
+            for kind in VIDEO_FORMATS:
+                with self.subTest(kind=kind):
+                    target = Path(directory) / ("loop."+kind)
+                    export(scene,target,kind)
+                    decoded = subprocess.run(
+                        [str(ffmpeg),"-hide_banner","-i",str(target),"-an","-vf","showinfo",
+                         "-filter_threads","1","-c:v","rawvideo","-threads","1","-pix_fmt","rgb24","-f","rawvideo","pipe:1"],
+                        capture_output=True,check=True,timeout=20)
+                    w,h = (18,20) if kind=="mp4" else (17,19)
+                    self.assertIn(f"s:{w}x{h}".encode(),decoded.stderr)
+                    self.assertIn(b"frame_rate: 19/1",decoded.stderr)
+                    self.assertEqual(len(decoded.stdout),w*h*3*scene.frames)
 
 
 class ProtocolTests(unittest.TestCase):

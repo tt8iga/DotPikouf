@@ -31,6 +31,6 @@ python -m unittest discover -s tests -v
 .\build.ps1
 ```
 
-The MCP tool contract is generated from runtime declarations. The CLI exports built-in formats from saved projects. GUI export also lists enabled codec plug-ins.
+The MCP tool contract is generated from runtime declarations. The CLI exports PNG, GIF, and APNG from saved projects and uses a separately installed FFmpeg for WebM and MP4. GUI export also lists enabled codec plug-ins.
 
-The repository’s workflow tests and builds on Windows. Keep build directories out of Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.
+The repository’s workflow tests and builds on Windows. It starts the completed executable with a clean profile and system-only `PATH`, connects through MCP, and verifies a PNG response. Video tests run separately with an external FFmpeg. Keep build directories out of Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.

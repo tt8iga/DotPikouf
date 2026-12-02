@@ -18,6 +18,8 @@ This ZIP contains the editor source and assets. Python, native dependency binari
 
 ### Windows EXE ZIP
 
+No EXE release is published yet. These instructions apply to locally built packages. Run from source for now; see the [release notes and checklist](docs/RELEASE.md).
+
 Extract the Windows x64 ZIP before starting the editor. Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft if it is missing. Keep the license notices from the ZIP with the executable.
 
 On first launch, review and accept the terms for Microsoft code linked into the bundled Windows CPython binaries. Open the GUI once from the same Windows account and profile before starting MCP or using the export CLI. [Binary redistribution instructions](docs/THIRD-PARTY.md#microsoft-code-in-the-windows-binaries)

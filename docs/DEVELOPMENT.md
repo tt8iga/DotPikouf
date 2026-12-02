@@ -36,3 +36,8 @@ The MCP tool contract is generated from runtime declarations. The CLI exports PN
 The repository’s workflow uses the official Windows x64 Python 3.14.10 build. It starts the executable from the generated ZIP with a clean profile and system-only `PATH`, connects through MCP, and verifies a PNG response. Video tests use an external FFmpeg.
 
 Distribute only the ZIP produced by this build. The packaging step verifies the embedded Expat binary and rejects copies of the Microsoft runtime, FFmpeg and optional OpenSSL modules. Use a fresh output folder and verify the ZIP before attaching it to a release. Keep older binaries and build directories out of distribution folders and Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.
+
+
+## Dependencies
+
+Runtime dependencies are declared only in `pyproject.toml`; `requirements.txt` installs the local project. Pillow 13.0.0 is the sole third-party runtime Python dependency. Tkinter and ctypes come from Python; FFmpeg is an optional external executable. PyInstaller and its hooks are build-only dependencies.

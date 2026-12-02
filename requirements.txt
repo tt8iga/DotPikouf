@@ -1,1 +1,2 @@
-Pillow==13.0.0
+# Runtime dependencies are defined in pyproject.toml.
+.

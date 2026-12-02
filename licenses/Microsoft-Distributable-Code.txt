@@ -1,0 +1,22 @@
+Microsoft Distributable Code terms
+
+These terms apply only to Microsoft Distributable Code linked into the
+Windows CPython binaries in this package. DotPikouf source remains MIT
+licensed. CPython and other components retain their own licenses.
+
+Use and distribute the Microsoft code only in object form with the Windows
+build on Microsoft operating systems, runtimes or application platforms.
+Keep its copyright, trademark and patent notices intact. Do not use
+Microsoft marks in product names or imply Microsoft endorsement. Do not
+include the code in malicious, deceptive or unlawful programs, or grant
+rights in it beyond the applicable Microsoft license.
+
+Before redistributing this package, retain these terms and the CPython
+notice. Require each distributor and external end user to affirmatively
+agree to terms that protect this Microsoft code at least as much as the
+applicable Microsoft terms. Keep the acceptance step with the binary
+distribution. Any separate redistribution permission and duties under the
+applicable Microsoft license remain your responsibility.
+
+The CPython Windows binary notice is in licenses/Python.txt. Microsoft's
+official terms are available at visualstudio.microsoft.com/license-terms/.

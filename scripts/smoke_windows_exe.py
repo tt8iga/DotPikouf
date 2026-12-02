@@ -16,6 +16,7 @@ from PyInstaller.archive.readers import CArchiveReader
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from dotpikouf.model import blank, save_scene
+from dotpikouf.windows_terms import TITLE
 
 
 def call(exe, args, env, data=None):
@@ -45,6 +46,21 @@ def smoke_exports(exe, project, env):
         print("Packaged MP4 and WebM export passed using an external FFmpeg.")
 
 
+def respond_to_terms(process, choice):
+    user32 = ctypes.WinDLL("user32")
+    user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+    user32.FindWindowW.restype = ctypes.c_void_p
+    user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    deadline = time.monotonic() + 25
+    while process.poll() is None and time.monotonic() < deadline:
+        window = user32.FindWindowW("#32770", TITLE)
+        if window:
+            assert user32.PostMessageW(window, 0x0111, choice, 0)
+            return
+        time.sleep(.1)
+    raise RuntimeError("Microsoft code acceptance dialog did not appear.")
+
+
 def smoke(exe):
     contents = CArchiveReader(str(exe)).toc
     names = [name.lower().replace("\\","/") for name in contents]
@@ -64,8 +80,31 @@ def smoke(exe):
         start = subprocess.STARTUPINFO()
         start.dwFlags = subprocess.STARTF_USESHOWWINDOW
         start.wShowWindow = 0
+        blocked = subprocess.run([str(exe), "--mcp"], input=b"", capture_output=True,
+                                 env=env, timeout=30)
+        assert blocked.returncode == 1 and b"must be accepted" in blocked.stderr
+        with subprocess.Popen([str(exe)], env=env) as declined:
+            try:
+                respond_to_terms(declined, 7)
+                assert declined.wait(timeout=15) == 1
+            finally:
+                if declined.poll() is None:
+                    declined.kill()
+        assert not (Path(profile) / "microsoft-code-end-user.accepted").exists()
+        with subprocess.Popen([str(exe), "--redistribution-terms"], env=env) as distributor:
+            try:
+                respond_to_terms(distributor, 6)
+                assert distributor.wait(timeout=15) == 0
+            finally:
+                if distributor.poll() is None:
+                    distributor.kill()
+        assert (Path(profile) / "microsoft-code-redistributor.accepted").is_file()
+        receipt = Path(profile) / "microsoft-code-end-user.accepted"
+        assert not receipt.exists()
+        receipt.write_text("old agreement", encoding="ascii")
         editor = subprocess.Popen([str(exe),str(project)],env=env,startupinfo=start)
         try:
+            respond_to_terms(editor, 6)
             requests = [
                 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"release-smoke","version":"1"}}},
                 {"jsonrpc":"2.0","method":"notifications/initialized"},
@@ -91,6 +130,7 @@ def smoke(exe):
                 assert image.format=="PNG"
                 image.verify()
             smoke_exports(exe, project, env)
+            assert len(receipt.read_text(encoding="ascii")) == 64
         finally:
             # The one-file bootloader is a parent process. Close the GUI child so the
             # bootloader can finish cleaning up its extraction directory.

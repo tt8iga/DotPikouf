@@ -47,6 +47,10 @@ def check_executable(executable):
 def package(destination):
     executable = destination / EXE
     check_executable(executable)
+    terms = ROOT / "licenses" / "Microsoft-Distributable-Code.txt"
+    archive = CArchiveReader(str(executable))
+    if archive.extract(r"licenses\Microsoft-Distributable-Code.txt") != terms.read_bytes():
+        raise ValueError("The embedded and published Microsoft code terms differ.")
     pillow = distribution("Pillow")
     pillow_license = next(
         pillow.locate_file(path) for path in pillow.files
@@ -64,6 +68,7 @@ def package(destination):
         "THIRD-PARTY.md": ROOT / "docs" / "THIRD-PARTY.md",
         "licenses/Python.txt": Path(sys.base_prefix) / "LICENSE.txt",
         "licenses/Pillow.txt": pillow_license,
+        "licenses/Microsoft-Distributable-Code.txt": terms,
         f"licenses/Expat-{EXPAT}.txt": expat_license,
         "licenses/LibTomMath.txt": ROOT / "licenses" / "LibTomMath.txt",
         "licenses/mpdecimal-4.0.0.txt": ROOT / "licenses" / "mpdecimal-4.0.0.txt",

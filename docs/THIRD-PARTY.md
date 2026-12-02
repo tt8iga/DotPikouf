@@ -9,7 +9,13 @@ The Windows x64 ZIP includes the following notices alongside the executable.
 - [Pillow 13.0.0](https://pypi.org/project/pillow/13.0.0/) and its wheel's native image libraries in `licenses/Pillow.txt`. This wheel includes the [OpenJPEG security fix](https://github.com/python-pillow/Pillow/security/advisories/GHSA-78g4-xqwv-q3g8).
 - [PyInstaller 6.22.3 and its bootloader exception](https://pyinstaller.org/en/stable/license.html).
 
-Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft and accept Microsoft's terms. Windows supplies the Universal CRT. If you redistribute this ZIP, preserve its notices and comply with the additional Windows binary conditions in `licenses/Python.txt`. [Microsoft's redistribution terms](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files)
+## Microsoft code in the Windows binaries
+
+The [CPython Windows binary notice](https://github.com/python/cpython/blob/v3.14.10/PC/crtlicense.txt) applies to Microsoft code linked into the bundled CPython binaries. The ZIP includes `licenses/Microsoft-Distributable-Code.txt`. The executable displays the same text on the first launch for each local DotPikouf profile. A refusal leaves the profile unapproved. Command-line export and MCP require prior consent and never display a dialog. Changed terms require fresh consent.
+
+Before sharing the binary ZIP, run `DotPikouf.exe --redistribution-terms` and review the terms for redistribution. Each distributor must verify its authorization under the applicable [Microsoft license](https://visualstudio.microsoft.com/license-terms/), keep both notices with the distribution and require its distributors and end users to affirmatively agree to sufficiently protective conditions. A local consent record does not grant redistribution rights or replace a distributor's own obligations. These conditions concern the embedded Microsoft code. The [DotPikouf MIT license](../LICENSE) continues to apply to DotPikouf source.
+
+Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft if required. Windows supplies the Universal CRT. [Microsoft redistribution guidance](https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files)
 
 The editor, STDIO MCP bridge and bundled plug-in host require no TLS. The executable omits CPython's optional OpenSSL modules and native OpenSSL libraries. When developing from source, keep the Python installation and its bundled libraries updated separately.
 

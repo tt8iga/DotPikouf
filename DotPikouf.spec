@@ -7,7 +7,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('licenses/Microsoft-Distributable-Code.txt', 'licenses')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

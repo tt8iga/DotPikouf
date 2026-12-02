@@ -1,5 +1,10 @@
 # Change Log
 
+## Unreleased
+
+- Declare Pillow 13.0.0 once in pyproject.toml; install the project from requirements.txt.
+- Document the unpublished release status and add a first-release draft and verification checklist.
+
 ## Distribution update
 
 - Use a separately installed FFmpeg for WebM and MP4. The Windows executable no longer bundles FFmpeg, PyAV or their codecs.

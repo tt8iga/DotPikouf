@@ -4,6 +4,14 @@ DotPikouf は Windows x64 向けのドット絵・ループ編集ソフトです
 
 OpenAI GPT-6.2 Sol を使って開発しました。[設計思想（英語）](docs/DESIGN.md)
 
+### WindowsソースZIP
+
+1. [公式の64ビット版Python 3.14](https://www.python.org/downloads/windows/) をTcl/Tkとpip付きでインストールします。Pythonランチャーを有効にするか、PythonをPATHへ追加します。
+2. ZIPを書き込み可能なフォルダーに展開し、`Setup.bat` を実行します。インターネット経由でPillowを取得し、フォルダー内の `.venv` にインストールします。
+3. `Start-DotPikouf.bat` で起動します。アプリ内のMCP設定には仮想環境のPythonへのパスが入ります。
+
+### Windows EXE ZIP
+
 Windows x64向けの配布ZIPを展開して起動してください。Visual C++ランタイムが未導入の場合は、Microsoftからx64版を入手してください。[Microsoft公式ダウンロード](https://learn.microsoft.com/ja-jp/cpp/windows/latest-supported-vc-redist)
 
 初回起動時に、同梱のWindows版CPythonに組み込まれたMicrosoftコードの条件が表示されます。MCPやCLIを使う前に、同じWindowsアカウントとプロファイルでGUIを起動して条件を確認し、同意してください。[バイナリの再配布手順（英語）](docs/THIRD-PARTY.md#microsoft-code-in-the-windows-binaries)

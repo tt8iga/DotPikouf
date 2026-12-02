@@ -6,6 +6,8 @@ OpenAI GPT-6.2 Sol を使って開発しました。[設計思想（英語）](d
 
 Windows x64向けの配布ZIPを展開して起動してください。Visual C++ランタイムが未導入の場合は、Microsoftからx64版を入手してください。[Microsoft公式ダウンロード](https://learn.microsoft.com/ja-jp/cpp/windows/latest-supported-vc-redist)
 
+初回起動時に、同梱のWindows版CPythonに組み込まれたMicrosoftコードの条件が表示されます。MCPやCLIを使う前に、同じWindowsアカウントとプロファイルでGUIを起動して条件を確認し、同意してください。[バイナリの再配布手順（英語）](docs/THIRD-PARTY.md#microsoft-code-in-the-windows-binaries)
+
 初期表示は英語です。**Settings → General → Language** で **日本語** を選び、**Save** を押すと表示が切り替わります。
 
 - **ショートカット**では検索、割り当て、解除、既定値へのリセットができます。

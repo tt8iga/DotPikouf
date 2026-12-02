@@ -49,6 +49,9 @@ def export_cli(argv):
 
 
 def main():
+    from .windows_terms import require
+
+    require(sys.argv[1:])
     if sys.argv[1:] == ["--mcp-spec"]:
         from .mcp import encode, public_contract, std_stream
         stream = std_stream(sys.stdout,-11,"wb")

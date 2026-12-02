@@ -10,6 +10,8 @@ Built with OpenAI GPT-6.2 Sol. See the [design philosophy](docs/DESIGN.md) and [
 
 Extract the Windows x64 ZIP before starting the editor. Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft if it is missing. Keep the license notices from the ZIP with the executable.
 
+On first launch, review and accept the terms for Microsoft code linked into the bundled Windows CPython binaries. Open the GUI once from the same Windows account and profile before starting MCP or using the export CLI. [Binary redistribution instructions](docs/THIRD-PARTY.md#microsoft-code-in-the-windows-binaries)
+
 1. Start `DotPikouf.exe`. The default interface is English. To use Japanese, open **Settings → General → Language**, select **日本語**, and save. [日本語の使い方](README.ja.md)
 2. Open the included **Lantern by the Lake** project or create a project from 16–512 pixels per side. Set the frame rate to 1–20 FPS and the loop length to 1–240 frames. Press Space to play by default.
 3. Draw with a project-wide palette. Scale individual layers from 25% to 400% independently on each axis. Transform keys interpolate position, opacity and scale across the loop boundary.

@@ -12,17 +12,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.14.10"
           cache: pip
+      - name: Install Microsoft Visual C++ Runtime
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'vc_redist.x64.exe'
+          Invoke-WebRequest https://aka.ms/vc14/vc_redist.x64.exe -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation(?:,|$)') {
+            throw 'The Microsoft runtime installer signature could not be verified'
+          }
+          $process = Start-Process -FilePath $installer -ArgumentList '/install /quiet /norestart' -WindowStyle Hidden -PassThru -Wait
+          if ($process.ExitCode -notin 0, 1638, 3010) { throw "Runtime installer failed: $($process.ExitCode)" }
       - run: python -m pip install -r requirements-build.txt
       - run: python -m unittest discover -s tests -v
         env:
           PYTHONUTF8: "1"
       - run: .\build.ps1
         shell: pwsh
-      - name: Launch the packaged Windows executable
-        run: python scripts/smoke_windows_exe.py dist/DotPikouf.exe
-        timeout-minutes: 3
       - name: Install a separate FFmpeg for video tests
         shell: pwsh
         run: |
@@ -31,5 +39,10 @@ jobs:
           $tool = Get-ChildItem "$env:ChocolateyInstall/lib/ffmpeg/tools" -Recurse -Filter ffmpeg.exe -File | Select-Object -First 1
           if (-not $tool) { throw "FFmpeg package did not provide ffmpeg.exe" }
           "DOTPIKOUF_FFMPEG=$($tool.FullName)" >> $env:GITHUB_ENV
+      - name: Launch the packaged Windows executable and test exports
+        run: |
+          Expand-Archive -LiteralPath dist/DotPikouf-1.0-windows-x64.zip -DestinationPath "${{ runner.temp }}/dotpikouf-package"
+          python scripts/smoke_windows_exe.py "${{ runner.temp }}/dotpikouf-package/DotPikouf.exe"
+        timeout-minutes: 4
       - name: Verify external WebM and MP4 export
         run: python -m unittest discover -s tests -p test_core.py -v

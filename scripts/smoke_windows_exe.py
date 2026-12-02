@@ -24,6 +24,27 @@ def call(exe, args, env, data=None):
     return list(map(json.loads,result.stdout.splitlines()))
 
 
+def smoke_exports(exe, project, env):
+    for kind, expected in (("png", "PNG"), ("gif", "GIF"), ("apng", "PNG")):
+        output = project.with_suffix(f".{kind}")
+        report, = call(exe, ["--export", str(project), str(output)], env)
+        assert report["format"] == kind
+        with Image.open(output) as image:
+            assert image.format == expected
+            image.verify()
+
+    ffmpeg = os.environ.get("DOTPIKOUF_FFMPEG")
+    if ffmpeg:
+        env = dict(env, DOTPIKOUF_FFMPEG=ffmpeg)
+        for kind, signature in (("mp4", b"ftyp"), ("webm", b"\x1a\x45\xdf\xa3")):
+            output = project.with_suffix(f".{kind}")
+            report, = call(exe, ["--export", str(project), str(output)], env)
+            assert report["format"] == kind
+            with output.open("rb") as stream:
+                assert signature in stream.read(12)
+        print("Packaged MP4 and WebM export passed using an external FFmpeg.")
+
+
 def smoke(exe):
     contents = CArchiveReader(str(exe)).toc
     names = [name.lower().replace("\\","/") for name in contents]
@@ -69,6 +90,7 @@ def smoke(exe):
             with Image.open(io.BytesIO(base64.b64decode(canvas["data"],validate=True))) as image:
                 assert image.format=="PNG"
                 image.verify()
+            smoke_exports(exe, project, env)
         finally:
             # The one-file bootloader is a parent process. Close the GUI child so the
             # bootloader can finish cleaning up its extraction directory.
@@ -90,4 +112,4 @@ if __name__ == "__main__":
     if len(sys.argv)!=2:
         raise SystemExit("Usage: python scripts/smoke_windows_exe.py path/to/DotPikouf.exe")
     smoke(Path(sys.argv[1]).resolve())
-    print("Packaged Windows GUI, MCP and PNG passed with a clean profile. No FFmpeg bundled.")
+    print("Packaged Windows GUI, MCP, PNG, GIF and APNG passed with a clean profile. No FFmpeg bundled.")

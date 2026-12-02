@@ -1,9 +1,14 @@
 param([string]$Destination = (Join-Path $PSScriptRoot 'dist'))
 $ErrorActionPreference = 'Stop'
+$Destination = [System.IO.Path]::GetFullPath($Destination)
 Push-Location $PSScriptRoot
 try {
-    python -m PyInstaller --noconfirm --onefile --windowed --name DotPikouf --icon assets/dotpikouf.ico --version-file assets/windows-version.txt --exclude-module av --exclude-module numpy --distpath $Destination main.py
+    python scripts/package_windows.py --check-runtime
+    if ($LASTEXITCODE -ne 0) { throw "Unsupported release build environment" }
+    python -m PyInstaller --clean --noconfirm --distpath $Destination DotPikouf.spec
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller exited with code $LASTEXITCODE" }
+    python scripts/package_windows.py $Destination
+    if ($LASTEXITCODE -ne 0) { throw "Windows ZIP verification failed" }
 } finally {
     Pop-Location
 }

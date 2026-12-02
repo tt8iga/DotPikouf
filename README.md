@@ -1,5 +1,7 @@
 # DotPikouf 1.0
 
+![Cyberpunk Naha pixel-art animation](assets/cyberpunk-naha.gif)
+
 A Windows x64 pixel-art and loop editor with a layered canvas, tilemaps, a keyframe timeline, and local MCP automation.
 
 Built with OpenAI GPT-6.2 Sol. See the [design philosophy](docs/DESIGN.md) and [MIT license](LICENSE).

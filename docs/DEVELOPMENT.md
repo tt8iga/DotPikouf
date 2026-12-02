@@ -33,4 +33,6 @@ python -m unittest discover -s tests -v
 
 The MCP tool contract is generated from runtime declarations. The CLI exports PNG, GIF, and APNG from saved projects and uses a separately installed FFmpeg for WebM and MP4. GUI export also lists enabled codec plug-ins.
 
-The repository’s workflow tests and builds on Windows. It starts the completed executable with a clean profile and system-only `PATH`, connects through MCP, and verifies a PNG response. Video tests run separately with an external FFmpeg. Keep build directories out of Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.
+The repository’s workflow uses the official Windows x64 Python 3.14.10 build. It starts the executable from the generated ZIP with a clean profile and system-only `PATH`, connects through MCP, and verifies a PNG response. Video tests use an external FFmpeg.
+
+Distribute only the ZIP produced by this build. The packaging step verifies the embedded Expat binary and rejects copies of the Microsoft runtime, FFmpeg and optional OpenSSL modules. Use a fresh output folder and verify the ZIP before attaching it to a release. Keep older binaries and build directories out of distribution folders and Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.

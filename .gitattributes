@@ -4,3 +4,4 @@
 *.md text eol=lf
 *.ps1 text eol=lf
 *.ico binary
+licenses/*.txt -text -whitespace

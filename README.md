@@ -18,7 +18,7 @@ This ZIP contains the editor source and assets. Python, native dependency binari
 
 ### Windows EXE ZIP
 
-No EXE release is published yet. These instructions apply to locally built packages. Run from source for now; see the [release notes and checklist](docs/RELEASE.md).
+No EXE release is published yet. These instructions apply to locally built packages. Run from source for now.
 
 Extract the Windows x64 ZIP before starting the editor. Install the [Microsoft Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) directly from Microsoft if it is missing. Keep the license notices from the ZIP with the executable.
 

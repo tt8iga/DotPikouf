@@ -1,6 +1,6 @@
 # DotPikouf 1.0 の使い方
 
-現在、EXEの公開リリースはありません。ソース版を利用してください。EXEの説明はローカルビルド向けです。[リリースノートと公開手順](docs/RELEASE.md)
+現在、EXEの公開リリースはありません。ソース版を利用してください。EXEの説明はローカルビルド向けです。
 
 DotPikouf は Windows x64 向けのドット絵・ループ編集ソフトです。[English README](README.md)
 

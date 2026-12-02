@@ -1,0 +1,14 @@
+{
+  "api_version": "1.0",
+  "id": "org.dotpikouf.right-dock",
+  "name": "Right Dock",
+  "version": "1.0.0",
+  "publisher": "DotPikouf examples",
+  "kind": "layout",
+  "runtime": "layout",
+  "layout": {
+    "tools": "right",
+    "inspector": "right",
+    "timeline": "top"
+  }
+}

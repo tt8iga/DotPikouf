@@ -1,0 +1,11 @@
+{
+  "api_version": "1.0",
+  "id": "org.dotpikouf.png-preset",
+  "name": "PNG Still Preset",
+  "version": "1.0.0",
+  "publisher": "DotPikouf examples",
+  "kind": "codec",
+  "runtime": "builtin",
+  "extension": "png",
+  "format": "png"
+}

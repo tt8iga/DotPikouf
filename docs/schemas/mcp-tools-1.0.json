@@ -1,0 +1,1061 @@
+{
+  "contract_version": "1.0",
+  "server": "dotpikouf",
+  "transport": "stdio",
+  "discovery_versions": [
+    "2026-07-28"
+  ],
+  "initialize_versions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "instructions": "Edit the project currently open in DotPikouf. Start with scene_context for the revision, layer IDs and palette indexes. image_view returns a native PNG image block. scene_apply validates the entire batch and commits one undo entry. Re-read context on a revision conflict. Coordinates and frames are zero-based, palette index 0 is transparent, and layers are ordered bottom to top.",
+  "tools": [
+    {
+      "name": "scene_context",
+      "description": "Read the current project, palette, layers, keys, effects, playhead and shared history. Call this first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "scene_preview",
+      "description": "Return a composited PNG for the requested frame or the current playhead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 239
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "image_view",
+      "description": "Return a native PNG image block. Read canvas, layer, or reference. Omit layer to use the selected layer. Use rendered=false for raw pixels. Reference is a file explicitly selected in the editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "canvas",
+              "layer",
+              "reference"
+            ]
+          },
+          "layer": {
+            "type": "string",
+            "description": "Layer ID returned by scene_context"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 239
+          },
+          "rendered": {
+            "type": "boolean"
+          },
+          "region": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "scale": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "layer_region",
+      "description": "Inspect a region as row-major [palette index, run length] pairs. Up to 4,096 pixels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "type": "string",
+            "description": "Layer ID returned by scene_context"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 239
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "layer",
+          "frame",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "tile_context",
+      "description": "Read a tile as row-major [palette index, run length] pairs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tile": {
+            "type": "string",
+            "description": "Tile ID returned by scene_context"
+          }
+        },
+        "required": [
+          "tile"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "scene_apply",
+      "description": "Apply a batch atomically as one undo entry. Generated layer and tile IDs are returned per operation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision from the most recent scene_context or mutation"
+          },
+          "label": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "scene.set"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "integer"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "fps": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 20
+                        },
+                        "frames": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 240
+                        },
+                        "camera_x": {
+                          "type": "integer"
+                        },
+                        "camera_y": {
+                          "type": "integer"
+                        },
+                        "background": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.add"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "pixel",
+                        "tile"
+                      ]
+                    },
+                    "at": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Unique ID for the new layer. Provide it to refer to this layer in later operations in the same batch."
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.set"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "visible": {
+                          "type": "boolean"
+                        },
+                        "locked": {
+                          "type": "boolean"
+                        },
+                        "parallax": {
+                          "type": "integer"
+                        },
+                        "wrap": {
+                          "type": "boolean"
+                        },
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "opacity": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "scale_x": {
+                          "type": "integer",
+                          "minimum": 25,
+                          "maximum": 400
+                        },
+                        "scale_y": {
+                          "type": "integer",
+                          "minimum": 25,
+                          "maximum": 400
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.remove"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.move"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "at": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "at"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.duplicate"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "pixel.paint"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 239
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 1,
+                      "description": "Array of [x,y] points in layer-local coordinates"
+                    },
+                    "color": {
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "pixels",
+                        "line",
+                        "fill"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "frame",
+                    "points",
+                    "color"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "pixel.paste"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 239
+                    },
+                    "x": {
+                      "type": "integer"
+                    },
+                    "y": {
+                      "type": "integer"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "keep_under_transparency": {
+                      "type": "boolean"
+                    },
+                    "pixels": {
+                      "description": "Top-left row-major run-length data [palette index, run length]",
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "frame",
+                    "x",
+                    "y",
+                    "width",
+                    "height",
+                    "pixels"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "cel.set"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 239
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "hold",
+                        "blank",
+                        "remove"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "frame"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "key.set"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 239
+                    },
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "integer"
+                            },
+                            "y": {
+                              "type": "integer"
+                            },
+                            "opacity": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "scale_x": {
+                              "type": "integer",
+                              "minimum": 25,
+                              "maximum": 400
+                            },
+                            "scale_y": {
+                              "type": "integer",
+                              "minimum": 25,
+                              "maximum": 400
+                            }
+                          },
+                          "required": [],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "frame",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "palette.set"
+                      ]
+                    },
+                    "index": {
+                      "type": "integer"
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "index",
+                    "color"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "tile.size"
+                      ]
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 32
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "tile.set"
+                      ]
+                    },
+                    "tile": {
+                      "type": "string",
+                      "description": "Tile ID returned by scene_context"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "pixels": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "tile_size² palette indexes, top-left row-major order"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "name",
+                    "pixels"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "tile.remove"
+                      ]
+                    },
+                    "tile": {
+                      "type": "string",
+                      "description": "Tile ID returned by scene_context"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "tile"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "tile.paint"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "minItems": 1,
+                      "description": "Array of [x,y] points in layer-local coordinates"
+                    },
+                    "tile": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Tile ID returned by scene_context"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "points"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.effect"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "motion"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "samples": {
+                          "type": "integer"
+                        },
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "strength": {
+                          "type": "integer"
+                        },
+                        "follow_keys": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "effect",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "layer.effect"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string",
+                      "description": "Layer ID returned by scene_context"
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "color"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "grayscale",
+                            "sepia",
+                            "tint"
+                          ]
+                        },
+                        "strength": {
+                          "type": "integer"
+                        },
+                        "color": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "layer",
+                    "effect",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "effect.set"
+                      ]
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "particles"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "speed": {
+                          "type": "integer"
+                        },
+                        "color": {
+                          "type": "integer"
+                        },
+                        "seed": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "effect",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "effect.set"
+                      ]
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "light"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "x": {
+                          "type": "integer"
+                        },
+                        "y": {
+                          "type": "integer"
+                        },
+                        "radius": {
+                          "type": "integer"
+                        },
+                        "strength": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "effect",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "effect.set"
+                      ]
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "water"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "line": {
+                          "type": "integer"
+                        },
+                        "amplitude": {
+                          "type": "integer"
+                        },
+                        "opacity": {
+                          "type": "integer"
+                        },
+                        "color": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "effect",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "revision",
+          "operations"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "scene_undo",
+      "description": "Undo one entry in the same history used by the editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision from the most recent scene_context or mutation"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "scene_redo",
+      "description": "Redo one entry in the same history used by the editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Revision from the most recent scene_context or mutation"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

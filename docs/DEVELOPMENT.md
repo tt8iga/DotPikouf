@@ -1,0 +1,36 @@
+# Development and Compatibility
+
+## Code map
+
+| Area | Files |
+| --- | --- |
+| Entry points | `main.py`, `dotpikouf/entry.py` |
+| Scene JSON, edits and history | `model.py`, `commands.py` |
+| Renderer and built-in codecs | `render.py`, `export.py` |
+| Canvas, tools, timeline and dialogs | `ui.py`, `stage.py`, `panels.py`, `timeline.py`, `dialogs.py` |
+| Workspace and JSON preferences | `settings.py`, `preferences_ui.py`, `shortcut_defs.py` |
+| Localization | `i18n.py`, `locale_text.py` |
+| External packages and worker jobs | `plugins.py`, `plugin_ui.py`, `plugin_actions.py`, `plugin_process.py` |
+| MCP transport and schemas | `mcp.py`, `docs/schemas/mcp-tools-1.0.json` |
+
+## Backward compatibility
+
+- `.totomori` uses `totomori.scene` v1 and remains readable through `migrate()`. The current `.dotpikouf` project format is `dotpikouf.scene` v2.
+- Pixel buffers are top-left row-major palette indexes. Project JSON stores pixels as `[[index,count],...]` RLE or `{"encoding":"base64","data":"…"}`. Transparency is index 0.
+- Layout, shortcuts and language default to safe settings when absent. User projects contain neither plug-in settings nor third-party code. A committed plug-in effect is ordinary indexed cel data.
+- Plug-in API, project file format, desktop preferences and MCP contract are versioned independently. Change the appropriate contract, test older input, and avoid shifting existing defaults or clearing trust implicitly outside installation/update flows.
+
+## CLI and tests
+
+```powershell
+python main.py
+python main.py --mcp-spec
+python main.py --export input.dotpikouf out.mp4 --scale 2
+python scripts/refresh_mcp_spec.py
+python -m unittest discover -s tests -v
+.\build.ps1
+```
+
+The MCP tool contract is generated from runtime declarations. The CLI exports built-in formats from saved projects. GUI export also lists enabled codec plug-ins.
+
+The repository’s workflow tests and builds on Windows. Keep build directories out of Git. The project source uses the [MIT license](../LICENSE). The [third-party notices](THIRD-PARTY.md) cover bundled components separately.

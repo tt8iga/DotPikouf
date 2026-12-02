@@ -1,0 +1,10 @@
+{
+  "api_version": "1.0",
+  "id": "org.dotpikouf.native-reverse",
+  "name": "Native Reverse",
+  "version": "1.0.0",
+  "publisher": "DotPikouf examples",
+  "kind": "effect",
+  "runtime": "native",
+  "description": "A sample external worker that flips the current cel."
+}
